@@ -125,3 +125,60 @@ print("Первые три строки и два столбца:")
 print(table[:3, :2])
 
 
+charts = Path("charts")
+charts.mkdir(exist_ok=True)
+
+# График 1: линия по месяцам
+months = sorted(by_month.keys())
+month_values = []
+for m in months:
+    month_values.append(by_month[m])
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.plot(months, month_values, marker="o")
+ax.set_title("Продажи по месяцам")
+ax.set_xlabel("Месяц")
+ax.set_ylabel("Сумма продаж")
+ax.grid(True)
+plt.xticks(rotation=45)
+fig.savefig(charts / "by_month.png", dpi=160, bbox_inches="tight")
+plt.close()
+
+# График 2: столбцы по категориям 
+categories = list(by_category.keys())
+category_values = list(by_category.values())
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.bar(categories, category_values)
+ax.set_ylim(bottom=0)
+ax.set_title("Продажи по категориям")
+ax.set_xlabel("Категория")
+ax.set_ylabel("Сумма продаж")
+fig.savefig(charts / "by_category.png", dpi=160, bbox_inches="tight")
+plt.close()
+
+# График 3: гистограмма распределения суммы продаж
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.hist(values, bins=15)
+ax.set_title("Распределение суммы продаж")
+ax.set_xlabel("Сумма продажи")
+ax.set_ylabel("Количество сделок")
+ax.grid(axis="y")
+fig.savefig(charts / "sales_hist.png", dpi=160, bbox_inches="tight")
+plt.close()
+
+# График 4: точки — себестоимость и цена
+costs = []
+prices = []
+for elem in rows:
+    costs.append(float(elem["Unit_Cost"]))
+    prices.append(float(elem["Unit_Price"]))
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.scatter(costs, prices, alpha=0.6)
+ax.set_title("Зависимость цены от себестоимости")
+ax.set_xlabel("Себестоимость (Unit_Cost)")
+ax.set_ylabel("Цена (Unit_Price)")
+ax.grid(True)
+fig.savefig(charts / "cost_vs_price.png", dpi=160, bbox_inches="tight")
+plt.close()
