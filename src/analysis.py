@@ -1,0 +1,106 @@
+from pathlib import Path
+from load_data import load_csv
+
+
+
+def count_rows(rows):
+    return len(rows)
+
+
+def total_sales(rows):
+    total = 0.0
+    for elem in rows:
+        total += float(elem["Sales_Amount"])
+    return round(total, 2)
+
+
+def average_sales(rows):
+    if len(rows) == 0:
+        return 0.0
+    return round(total_sales(rows) / len(rows), 2)
+
+
+def sum_by_category(rows, column_name):
+    totals = {}
+    for elem in rows:
+        key = elem[column_name]
+        amount = float(elem["Sales_Amount"])
+        totals[key] = totals.get(key, 0.0) + amount
+    return totals
+
+
+def sum_by_month(rows):
+    totals = {}
+    for elem in rows:
+        month = elem["Sale_Date"][:7]
+        amount = float(elem["Sales_Amount"])
+        totals[month] = totals.get(month, 0.0) + amount
+    return totals
+
+
+def find_max_category(totals):
+    best_name = ""
+    best_value = -1.0
+    for name, value in totals.items():
+        if value > best_value:
+            best_value = value
+            best_name = name
+    return best_name, round(best_value, 2)
+
+
+def calculate_average_profit(rows):
+    if len(rows) == 0:
+        return 0.0
+    profit_sum = 0.0
+    for elem in rows:
+        price = float(elem["Unit_Price"])
+        cost = float(elem["Unit_Cost"])
+        qty = int(elem["Quantity_Sold"])
+        profit = (price - cost) * qty
+        profit_sum += profit
+    return round(profit_sum / len(rows), 2)
+
+
+
+rows = load_csv("data/source.csv")
+
+rows_count = count_rows(rows)
+all_sales = total_sales(rows)
+avg_sale = average_sales(rows)
+
+by_category = sum_by_category(rows, "Product_Category")
+top_category, top_category_sum = find_max_category(by_category)
+
+by_month = sum_by_month(rows)
+top_month, top_month_sum = find_max_category(by_month)
+
+by_region = sum_by_category(rows, "Region")
+north_sales = round(by_region.get("North", 0.0), 2)
+south_sales = round(by_region.get("South", 0.0), 2)
+
+avg_profit = calculate_average_profit(rows)
+
+
+answers_lines = [
+    f"Строк в файле: {rows_count}",
+    f"Общая сумма продаж: {all_sales}",
+    f"Средняя сумма продажи: {avg_sale}",
+    f"Самая доходная категория: {top_category} ({top_category_sum})",
+    f"Месяц с максимальными продажами: {top_month} ({top_month_sum})",
+    "Продажи по месяцам:"
+]
+
+for m in sorted(by_month.keys()):
+    answers_lines.append(f"  {m}: {round(by_month[m], 2)}")
+
+answers_lines.append(f"Продажи в регионе North: {north_sales}")
+answers_lines.append(f"Продажи в регионе South: {south_sales}")
+answers_lines.append(f"Средняя расчётная прибыль на сделку: {avg_profit}")
+
+answers_text = "\n".join(answers_lines)
+print(answers_text)
+
+results_dir = Path("results")
+results_dir.mkdir(exist_ok=True)
+with open("results/answers.txt", "w", encoding="utf-8") as outcome:
+    outcome.write(answers_text + "\n")
