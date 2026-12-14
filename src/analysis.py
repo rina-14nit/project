@@ -1,6 +1,7 @@
 from pathlib import Path
 from load_data import load_csv
-
+import numpy as np
+import matplotlib.pyplot as plt
 
 
 def count_rows(rows):
@@ -104,3 +105,23 @@ results_dir = Path("results")
 results_dir.mkdir(exist_ok=True)
 with open("results/answers.txt", "w", encoding="utf-8") as outcome:
     outcome.write(answers_text + "\n")
+
+sales_list = []
+table_list = []
+for elem in rows:
+    sales_list.append(float(elem["Sales_Amount"]))
+    table_list.append([float(elem["Unit_Price"]), int(elem["Quantity_Sold"])])
+
+values = np.array(sales_list)
+print("Форма values:", values.shape)
+print("Среднее и максимум:", round(values.mean(), 2), round(values.max(), 2))
+
+above_average = values[values > values.mean()]
+print("Значений выше среднего:", len(above_average))
+
+table = np.array(table_list)
+print("Форма таблицы:", table.shape)
+print("Первые три строки и два столбца:")
+print(table[:3, :2])
+
+
